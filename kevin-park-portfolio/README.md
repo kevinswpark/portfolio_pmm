@@ -5,7 +5,7 @@ English-only product marketing portfolio built from the Notion brief "Kevin Park
 ## What's here
 
 - `site/` is the deployable static site. Upload the folder to any static host at the domain root (Netlify, Vercel, Cloudflare Pages, GitHub Pages user site).
-  - `/` home: hero with role line, introduction, selected work, About, experience, and the "Let’s talk." LinkedIn card. The nav links Work, About, and Experience to homepage sections from every page.
+  - `/` home: hero, the Work timeline (every role is a chapter and every piece of work a stop, newest first), About, and the "Let’s talk." LinkedIn card. The nav links Work and About to homepage sections from every page.
   - `/work/money-layer/` the first case study.
   - `/work/money-lifecycle/` the second case study, on how ZBD's products work together.
   - `/work/wirebarley/` the WireBarley case study on first-transfer conversion among customers aged 50+.

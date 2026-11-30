@@ -18,7 +18,6 @@ UI = {
     "skip": "Skip to content",
     "work": "Work",
     "about": "About",                           # KEVIN 2026-10-11
-    "experience": "Experience",
     "all_work": "All work",
     "on_this_page": "On this page",
     "read": "Read the case study",
@@ -78,18 +77,8 @@ HERO = {  # BRIEF
     "card_brand": "ZBD",
 }
 
-PROOF = {  # KEVIN 2026-11-10: proof strip under the hero (replaced the PHILOSOPHY statement). Figures from the resume and case study.
-    "label": "Selected results",
-    "stats": [
-        ("Series C", "fundraise supported by “The Money Layer for Games” positioning", "ZBD"),  # KEVIN 2026-11-10 (third pass: ZBD in, Finfare +24% out); claim as worded in the Money Layer case study
-        ("20% → 50%", "first-transfer conversion, customers aged 50+", "WireBarley"),  # "~" removed at Kevin's request, 2026-11-10
-        ("$40M", "holiday remittance volume from bilingual campaigns", "WireBarley"),
-        ("300%", "year-over-year US growth on 40% of the prior budget", "WireBarley"),
-    ],
-}
-
 WORK = {
-    "h2": "Selected work",  # BRIEF
+    "h2": "Work",  # UI 2026-11-30: one timeline, so the heading matches the nav
     "ml": {
         "title": "Giving ZBD one line to explain itself",  # KEVIN 2026-11-10 (outcome-led tile title; case study keeps its BRIEF title)
         "problem": "ZBD offered financial infrastructure for games, but we lacked a consistent way to explain its role. I developed “The Money Layer for Games” to give the company a shared description.",  # AUDIT H04
@@ -186,6 +175,38 @@ EXPERIENCE = {  # RESUME
     ],
     "education": ["Bachelor of Commerce, UBC Sauder School of Business, Vancouver, BC"],
     "skills": ["Product Positioning", "Messaging Frameworks", "Go-to-Market Strategy", "Sales Enablement", "Competitive Intelligence", "Tableau", "R", "Bilingual (English / Korean)"],  # RESUME, trimmed 2026-11-10
+}
+
+# KEVIN 2026-11-30: one linear timeline replaces the proof strip, Selected work, and Experience. Newest first.
+# Each role in EXPERIENCE is a chapter; its stops are below, keyed by company. A stop's "bullets" are indexes into
+# the role's resume bullets (shown in the stop, word for word); the chapter header lists the rest.
+# "ico" is what the progress marker shows while the stop is on screen: flags, or icon names from build.ICONS.
+TIMELINE = {
+    "play": "Play the commercial",  # UI
+    "ZBD": [
+        {"ico": ["game-controller"], "media": "pair", "to": "ml",
+         "title": WORK["ml"]["title"], "desc": WORK["ml"]["problem"], "chips": [WORK["ml"]["result"]], "impact": WORK["ml"]["impact"]},
+        {"ico": ["globe"], "media": "platform_video", "to": "lc",
+         "title": WORK["lc"]["title"], "desc": WORK["lc"]["desc"], "chips": WORK["lc"]["result"], "impact": WORK["lc"]["impact"]},
+    ],
+    "Finfare": [
+        {"ico": ["us"], "media": "img", "bullets": [1],
+         "title": "A 20-page website redesign",  # UI, from the resume bullet shown under it
+         "img": {"file": "finfare-website.jpg", "width": 1920, "height": 1432,  # supplied by Kevin 2026-11-30
+                 "alt": "Pages from the redesigned Finfare website. A dark hero reads “Build your own rewards program, white label or API” beside light sections on rewards, partner brands, and FAQs."}},
+    ],
+    "WireBarley": [
+        {"ico": ["kr"], "media": "yt", "yt": "KDBksoj_wu8", "yt_title": "WireBarley TV commercial for customers 50+", "to": "wb",
+         "title": WORK["wb"]["title"],
+         "desc": "A Korean-language TV commercial for customers 50+, based on what they told our support team. They wanted local help, an app that was easy to use, and lower fees to send money home.",  # KEVIN 2026-11-30
+         "stat": WORK["wb"]["stat"]},
+        {"ico": ["np"], "media": "yt", "yt": "MwEJjU0akLg", "yt_title": "WireBarley TV commercial for Nepalese customers",
+         "title": "A TV commercial for Nepalese customers",  # KEVIN 2026-11-30, shortened (see EDITS)
+         "desc": "Launched after WireBarley’s relaunch and new partnerships. The story: switch to a better service and get more for it. It set up the referral and viral campaigns in Nepal that followed."},  # KEVIN 2026-11-30, edited (see EDITS)
+        {"ico": ["us", "ca"], "media": "figures", "bullets": [0, 1],
+         "title": "North America, 2020 to 2024",  # UI
+         "figures": [("$40M", "holiday remittance volume from bilingual campaigns"), ("300%", "year-over-year US growth on 40% of the prior budget")]},  # KEVIN 2026-11-10 (from the old proof strip)
+    ],
 }
 
 CLOSING = {"h2": "Let’s talk.", "cta": "Connect on LinkedIn"}  # h2 KEVIN 2026-10-11 (replaced the LinkedIn URL); cta BRIEF
@@ -425,6 +446,13 @@ EDITS.append({
     "why": "Kevin asked for his 2026-11-26 draft to be refined, then shortened. Grammar tidied; “a lot of”, the superpower framing, and the story-that-sells clause cut for length. “Simplified money worries” became “taken the worry out of money”, his pick, so the headline’s verb is not repeated.",
     "from": "Hey, I am a senior product marketing manager who simplified a lot of money worries in three  fintech startups. My superpower is understanding the product and the customers to the native level, and developing a story that sell for the audience. I build what helps people understand it, from decks to demos.",
     "to": HERO["sub"],
+})
+
+EDITS.append({
+    "where": "Homepage timeline, WireBarley Nepal commercial",
+    "why": "Kevin said to edit freely. Shortened to plain sentences. “Pioneered co-marketing efforts in the remittance industry” is left out until there is a source for it.",
+    "from": "Developed a product narrative highlighting the emotional appeal of gaining extra benefits while transitioning to a better service. The TV commercial was strategically launched following the product's relaunch and new partnerships, emphasizing its competitiveness and reliability. This campaign pioneered co-marketing efforts in the remittance industry, setting the stage for viral marketing activities in Nepal.",
+    "to": TIMELINE["WireBarley"][1]["desc"],
 })
 
 NF = {"h1": "Page not found", "home": "Go to the homepage"}  # UI
