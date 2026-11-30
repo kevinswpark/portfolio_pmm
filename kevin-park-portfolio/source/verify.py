@@ -27,14 +27,15 @@ def norm(s):
 # ---------- 1. copy is verbatim from its sources ----------
 SOURCES = ["notion-2026-09-27.txt", "notion-lifecycle-2026-09-27.txt", "resume-excerpt-2026-09-27.txt",
            "zbdpay-2026-09-27.json", "zbdpay-lifecycle-2026-09-27.json", "wirebarley-case-study-2026-10-05.md",
-           "copy-audit-2026-10-05.md", "kevin-chat-2026-10-05.txt", "kevin-chat-2026-10-11.txt", "kevin-chat-2026-11-05.txt", "kevin-chat-2026-11-10.txt", "kevin-chat-2026-11-24.txt", "kevin-chat-2026-11-25.txt", "kevin-chat-2026-11-26.txt"]
+           "copy-audit-2026-10-05.md", "kevin-chat-2026-10-05.txt", "kevin-chat-2026-10-11.txt", "kevin-chat-2026-11-05.txt", "kevin-chat-2026-11-10.txt", "kevin-chat-2026-11-24.txt", "kevin-chat-2026-11-25.txt", "kevin-chat-2026-11-26.txt", "kevin-chat-2026-11-30.txt"]
 SRC = norm(" ".join(Path(".impeccable/sources", f).read_text() for f in SOURCES))
 AB = C.ABOUT
 sourced = [C.HERO["sub"], C.HERO["h1_before"] + C.HERO["h1_em"] + C.HERO["h1_after"], C.HERO["cta_work"], C.HERO["cta_linkedin"],
-           C.PROOF["label"], C.WORK["h2"].lower(), C.UI["about"], C.CLOSING["h2"],
+           C.WORK["h2"].lower(), C.UI["about"], C.CLOSING["h2"],
            C.WORK["ml"]["title"], C.WORK["ml"]["problem"], C.WORK["ml"]["impact"], C.WORK["ml"]["result"],
            C.WORK["lc"]["desc"], C.ML["deck"], C.LINKEDIN_DISPLAY]
-sourced += [x for stat in C.PROOF["stats"] for x in stat[:2]] + list(C.WORK["wb"]["stat"])
+WBT = C.TIMELINE["WireBarley"]
+sourced += [x for fig in WBT[2]["figures"] for x in fig] + list(C.WORK["wb"]["stat"]) + [WBT[0]["desc"], WBT[1]["title"], WBT[1]["desc"]]
 sourced += [AB["h2"], " ".join(AB["lead"]), AB["beyond_h"], AB["expect_h"]] + AB["intro"] + AB["beyond"] + [" ".join(line) for line in AB["expect"]]
 sourced += C.EXPERIENCE["education"] + C.EXPERIENCE["skills"]
 sourced += [C.META["home_desc"], C.META["ml_desc"], C.META["lc_desc"], C.WORK["lc"]["desc"], C.WORK["lc"]["impact"]]
@@ -96,8 +97,8 @@ stale = [x for x in ("Checked ", "Set in type", "Specialization", "Concentration
                      "How I work", "bento", "closing__url", "Product marketing connects what a company builds", "then bring them into websites, sales decks") if x in TEXT_HTML]
 check("no retired copy, no spelled-out percent or -plus, one audience term", not stale, stale)
 home_html = Path("dist/site/index.html").read_text()
-order = [home_html.find(s) for s in ('class="stats', 'id="work"', 'id="experience"', 'id="about"', 'class="closing')]
-check("homepage order: proof strip, Selected work, Experience, About, closing", -1 not in order and order == sorted(order), order)
+order = [home_html.find(s) for s in ('id="work"', '>ZBD</h3>', '>Finfare</h3>', '>WireBarley</h3>', 'id="about"', 'class="closing')]
+check("homepage order: Work timeline (ZBD, Finfare, WireBarley), About, closing", -1 not in order and order == sorted(order), order)
 about_html = home_html.split('id="about"')[1].split('class="closing')[0]
 banned = [x for x in ("—", "unlock", "bring ideas to life") if x in about_html]
 if not AB["portrait"]:
@@ -220,7 +221,7 @@ async def main():
                 check("About prose holds a 60 to 70 character measure @1440", 60 <= m["avg"] <= 70, m["avg"])
             check(f"About prose stays at reading size @{w}", m["proseFont"] >= 17, m["proseFont"])
             check(f"About opening is smaller than the hero headline @{w}", m["lead"] < m["hero"] * 0.7, [m["lead"], m["hero"]])
-            check(f"About subsections: Beyond the work, What you can expect @{w}", m["h3"] == [AB["beyond_h"], AB["expect_h"]], m["h3"])
+            check(f"About subsections: Beyond the work, What you can expect @{w}", m["h3"] == [AB["beyond_h"], AB["expect_h"], C.UI["education"], C.UI["skills"]], m["h3"])
             check(f"About portrait images keep their proportions and carry size and alt @{w}", all(all(x) for x in m["imgs"]), m["imgs"])
             check(f"nothing in About animates under reduced motion @{w}", m["anim"] == 0, m["anim"])
             check(f"hero supporting line keeps lead size and wraps in {7 if w < 600 else 5} lines or fewer @{w}", m["subFont"] == m["leadFont"] and m["subLines"] <= (7 if w < 600 else 5), [m["subFont"], m["leadFont"], m["subLines"]])

@@ -54,7 +54,7 @@
   }
 
   /* ---------- light and dark ----------
-     Light is the default. The boot script in <head> sets data-theme before paint (dark only when saved).
+     Dark is the default. The boot script in <head> sets data-theme before paint (light only when saved).
      The switch saves the choice and reveals the new theme in a circle growing from the button. */
   var THEME_KEY = "kp-theme";
   var THEME_COLOR = { light: "#FFFFFA", dark: "#0B0D14" };
@@ -184,6 +184,49 @@
     Object.keys(map).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
   }
 
+  /* ---------- work timeline ----------
+     The marker and its line move by CSS (position: sticky). This swaps the marker's icon for the stop at mid-screen,
+     fades stops in, plays the platform video while it is on screen, and turns a YouTube thumbnail into its player. */
+  function initTimeline(scope) {
+    var tl = (scope || document).querySelector("[data-tl]");
+    if (!tl || tl.__on) return;
+    tl.__on = true;
+    tl.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a[data-yt]");
+      if (!a || MODE === "spa" || e.metaKey || e.ctrlKey) return;  /* the Artifact cannot embed, so the link opens YouTube */
+      e.preventDefault();
+      var f = document.createElement("iframe");
+      f.src = "https://www.youtube-nocookie.com/embed/" + a.getAttribute("data-yt") + "?autoplay=1&rel=0";
+      f.title = a.getAttribute("data-title");
+      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      f.referrerPolicy = "strict-origin-when-cross-origin";
+      a.replaceWith(f);
+      f.focus();
+    });
+    if (!("IntersectionObserver" in window)) return;
+    var body = tl.querySelector(".tl__body"), icons = tl.querySelectorAll(".tl__ico");
+    var mid = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var i = en.target.getAttribute("data-i");
+        icons.forEach(function (ic) { ic.classList.toggle("is-on", ic.getAttribute("data-i") === i); });
+        body.setAttribute("data-n", en.target.getAttribute("data-n"));
+      });
+    }, { rootMargin: "-50% 0px -50% 0px" });
+    var saveData = navigator.connection && navigator.connection.saveData;
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) en.target.classList.add("is-in");
+        var v = en.target.querySelector("video[data-autoplay]");
+        if (!v || reduce.matches || saveData) return;
+        if (en.isIntersecting) { var p = v.play(); if (p) p.catch(function () {}); } else v.pause();
+      });
+    }, { threshold: 0.2 });
+    if (!reduce.matches) tl.classList.add("tl--anim");
+    tl.querySelectorAll(".tl__stop").forEach(function (st) { mid.observe(st); seen.observe(st); });
+    tl.querySelectorAll(".tl__head").forEach(function (h) { mid.observe(h); });  /* a chapter heading shows its first stop's icon */
+  }
+
   /* ---------- nav: tools menu (disclosure) ---------- */
   function initTools() {
     var menus = document.querySelectorAll("[data-tools]");
@@ -299,7 +342,7 @@
   }
   initContact();
 
-  if (MODE !== "spa") { initTilt(document); initRail(document); return; }
+  if (MODE !== "spa") { initTilt(document); initRail(document); initTimeline(document); return; }
 
   /* ---------- spa router (Artifact build) ---------- */
   var views = Array.prototype.slice.call(document.querySelectorAll("[data-view]"));
@@ -339,6 +382,7 @@
       }
       initTilt(next);
       initRail(next);
+      initTimeline(next);
     }
     if (!initial && changed && document.startViewTransition && !reduce.matches) document.startViewTransition(swap);
     else swap();

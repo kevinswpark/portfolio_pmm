@@ -5,7 +5,7 @@ English-only product marketing portfolio built from the Notion brief "Kevin Park
 ## What's here
 
 - `site/` is the deployable static site. Upload the folder to any static host at the domain root (Netlify, Vercel, Cloudflare Pages, GitHub Pages user site).
-  - `/` home: hero with role line, a four-figure proof strip, selected work, experience, About (with “What you can expect”), and the "Let’s talk." LinkedIn card. The nav links Work, About, and Experience to homepage sections from every page.
+  - `/` home: hero, the Work timeline (every role is a chapter and every piece of work a stop, newest first, with a progress rail whose marker shows flags or icons), About (with “What you can expect”, Education, and Skills), and the "Let’s talk." LinkedIn card. The nav links Work and About to homepage sections from every page.
   - `/work/money-layer/` the first case study.
   - `/work/money-lifecycle/` the second case study, on how ZBD's products work together.
   - `/work/wirebarley/` the WireBarley case study on first-transfer conversion among customers aged 50+.
@@ -18,6 +18,7 @@ English-only product marketing portfolio built from the Notion brief "Kevin Park
   - About portrait: `ABOUT["portrait"]` in `src/content.py` is `None`, so About renders text only. To add a photo, put it in `assets-src/` and set its file name, real pixel width and height, and alt text there, then rebuild.
   - `src/diagrams.py` draws the original diagrams. `src/site.css` and `src/site.js` hold styles and runtime.
   - `build.py` writes `dist/site/` and the single-file Artifact preview `dist/artifact/index.html`.
+  - Work timeline: stops live in `TIMELINE` in `src/content.py`, keyed by company; `timeline()` in `build.py` draws them and the flags, `initTimeline()` in `src/site.js` swaps the marker icon. YouTube thumbnails are hotlinked from i.ytimg.com; the player loads only on click.
   - ZBD platform video: `assets-src/zbd-money-layer.mp4` (720p, about 22 MB, re-encoded from Kevin's 1080p master, which is not in the repo) and its poster frame. `LC["video"]` in `src/content.py` names them; the Money Lifecycle case study plays it under "Used across messaging, decks, and the website".
   - `og.py` renders the social preview card in the light theme (needs the local server running; uses Playwright, or headless Chrome when Playwright is not installed). The build adds a short hash of the card to its URL so link previews refetch it.
   - `serve.py`, `verify.py`, `verify_spa.py`, `final_shots.py`: local server, Playwright checks, and review screenshots.

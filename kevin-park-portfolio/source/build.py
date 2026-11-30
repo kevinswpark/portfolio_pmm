@@ -66,6 +66,8 @@ ICONS = {
     "sun": "M184 128a56 56 0 1 1-112 0 56 56 0 0 1 112 0ZM128 36V16M62.95 62.95 48.81 48.81M36 128H16M62.95 193.05l-14.14 14.14M128 220v20M193.05 193.05l14.14 14.14M220 128h20M193.05 62.95l14.14-14.14",
     "calculator": "M64 24h128a8 8 0 0 1 8 8v192a8 8 0 0 1-8 8H64a8 8 0 0 1-8-8V32a8 8 0 0 1 8-8ZM88 64h80v40H88ZM92 148h0M128 148h0M164 148h0M92 188h0M128 188h0M164 188h0",
     "arrow-counter-clockwise": "M79.83 99.72h-48v-48M65.77 190.23a88 88 0 1 0 0-124.46L31.83 99.72",
+    "game-controller": "M72 72h112a48 48 0 0 1 0 96H72a48 48 0 0 1 0-96ZM72 120h40M92 100v40M160 108h0M184 132h0",
+    "globe": "M224 128a96 96 0 1 1-192 0 96 96 0 0 1 192 0ZM32 128h192M128 32c-26 24-40 58-40 96s14 72 40 96c26-24 40-58 40-96s-14-72-40-96Z",
     "linkedin-logo": "M48 32h160a16 16 0 0 1 16 16v160a16 16 0 0 1-16 16H48a16 16 0 0 1-16-16V48a16 16 0 0 1 16-16ZM120 112v64M88 112v64M120 140a28 28 0 0 1 56 0v36M88 80h0",
 }
 
@@ -179,15 +181,15 @@ def tools_menu(ctx):
 def theme_button():
     """Light/dark switch. The label names the mode it switches to; site.js keeps it current."""
     return (
-        '<button class="theme-btn" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode">'
+        '<button class="theme-btn" type="button" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode">'
         + icon("sun", "theme-btn__sun") + icon("moon", "theme-btn__moon") + "</button>"
     )
 
 
-# Light is the default (Kevin, 2026-11-10). Runs before first paint so a saved dark choice never flashes light.
+# Dark is the default (Kevin, 2026-11-30; light was the default from 2026-11-10). Runs before first paint so a saved light choice never flashes dark.
 THEME_BOOT = (
     "<script>(function(){var t;try{t=localStorage.getItem('kp-theme')}catch(e){}"
-    "if(t!=='dark')t='light';"
+    "if(t!=='light')t='dark';"
     "document.documentElement.setAttribute('data-theme',t);})();</script>"
 )
 
@@ -201,7 +203,6 @@ def nav(ctx):
         '<div class="nav__links">'
         f'<a href="{ctx.url("home", "work")}">{U["work"]}</a>'
         f'<a href="{ctx.url("home", "about")}" data-nav="about">{U["about"]}</a>'
-        f'<a href="{ctx.url("home", "experience")}" data-nav="experience">{U["experience"]}</a>'
         f"{tools_menu(ctx)}"
         f'<a class="nav__demo" href="{ctx.url("dm")}"{" aria-current=" + chr(34) + "page" + chr(34) if ctx.page == "dm" else ""}>{C.DEMO["nav"]}</a>'
         "</div>"
@@ -378,12 +379,138 @@ def about_section(ctx):
         f'<div class="about__side"><h3 class="about__sub" id="{xh}">{A["expect_h"]}</h3></div>'
         f'<div class="about__main about__main--expect"><ul class="expect" aria-labelledby="{xh}">{lines}</ul></div>'
         "</div>"
+        + "".join(
+            f'<div class="about__row"><div class="about__side"><h3 class="about__sub">{h}</h3></div>'
+            f'<div class="about__main"><div class="about__prose"><p>{v}</p></div></div></div>'
+            for h, v in ((U["education"], "<br>".join(C.EXPERIENCE["education"])), (U["skills"], " · ".join(C.EXPERIENCE["skills"])))
+        ) +
         "</section>"
     )
 
 
+# ---------------------------------------------------------------------------
+# homepage timeline: every role is a chapter, every piece of work a stop. A rail on the left carries a marker
+# that shows where the work happened (flags) or what it was for (icons).
+# ---------------------------------------------------------------------------
+def _kr():
+    bars = '<path d="M-2.6-1.3h5.2M-2.6 0h5.2M-2.6 1.3h5.2" stroke="#000" stroke-width=".8"/>'
+    tri = "".join(f'<g transform="translate({x} {y}) rotate({r})">{bars}</g>' for x, y, r in ((6.7, 4.5, -56.3), (23.3, 4.5, 56.3), (6.7, 15.5, 56.3), (23.3, 15.5, -56.3)))
+    return (
+        '<rect width="30" height="20" fill="#fff"/><g transform="rotate(33.7 15 10)">'
+        '<path d="M10 10a5 5 0 0 1 10 0z" fill="#CD2E3A"/><path d="M10 10a5 5 0 0 0 10 0z" fill="#0047A0"/>'
+        '<circle cx="12.5" cy="10" r="2.5" fill="#CD2E3A"/><circle cx="17.5" cy="10" r="2.5" fill="#0047A0"/></g>' + tri
+    )
+
+
+def _leaf():
+    half = [(1.2, 2.3), (1.6, -.8), (-.6, 3.4), (1.9, -1.6), (.5, 1.3), (2, -.4), (-.8, 2.3), (.9, .6), (-3.6, 2.8), (.4, 1.4), (-3.2, -.5)]
+    d = "M15 4.5" + "".join(f"l{x} {y}" for x, y in half) + "v2.7h-.6v-2.7" + "".join(f"l{x} {-y}" for x, y in reversed(half)) + "z"
+    return f'<path d="{d}" fill="#D52B1E" transform="translate(15 10) scale(.8) translate(-15 -11.2)"/>'
+
+
+FLAGS = {  # simplified to read at 24px; 30x20 viewBox
+    "kr": ("South Korea", _kr()),
+    "np": ("Nepal", '<path d="M8 1 22 9.6H13L22 19H8Z" fill="#DC143C" stroke="#003893" stroke-width="1.2" stroke-linejoin="round"/>'
+                    '<path d="M10.3 6.2a2 2 0 0 0 3.6 0 2.4 2.4 0 0 1-3.6 0Z" fill="#fff"/><circle cx="12" cy="14.6" r="1.7" fill="#fff"/>'),
+    "us": ("United States", '<rect width="30" height="20" fill="#B22234"/><path d="M0 2.31h30M0 5.38h30M0 8.46h30M0 11.54h30M0 14.62h30M0 17.69h30" stroke="#fff" stroke-width="1.54"/>'
+                            '<rect width="12" height="10.77" fill="#3C3B6E"/><path d="M1.6 2h9M1.6 5.4h9M1.6 8.8h9" stroke="#fff" stroke-width=".9" stroke-dasharray="0 2.2" stroke-linecap="round"/>'),
+    "ca": ("Canada", '<rect width="30" height="20" fill="#fff"/><path d="M0 0h7.5v20H0zM22.5 0H30v20h-7.5z" fill="#D52B1E"/>' + _leaf()),
+}
+
+
+def marker_ico(name):
+    if name in FLAGS:
+        return f'<svg class="flag" viewBox="0 0 30 20" aria-hidden="true" focusable="false">{FLAGS[name][1]}</svg>'
+    return icon(name)
+
+
+def stop_media(ctx, S):
+    kind = S["media"]
+    if kind == "pair":
+        return f'<div class="panel tl__panel">{diagrams.money_layer_pair(C.DIAGRAM)}</div>'
+    if kind == "platform_video":
+        V = C.LC["video"]
+        if ctx.mode == "spa":  # the single-file Artifact cannot carry the video
+            return f'<div class="panel tl__panel">{diagrams.lifecycle_svg(C.DIAGRAM["lc_alt"])}</div>'
+        return (
+            '<div class="tl__frame">'
+            f'<video data-autoplay controls muted loop playsinline preload="none" poster="/assets/{V["poster"]}" width="{V["width"]}" height="{V["height"]}" '
+            f'aria-label="{escape(U["platform_video_title"])}"><source src="/assets/{V["file"]}" type="video/mp4">'
+            f'<a href="/assets/{V["file"]}">{U["platform_video_open"]}</a></video></div>'
+        )
+    if kind == "img":
+        I = S["img"]
+        return (
+            f'<div class="tl__frame tl__frame--img"><img src="{portrait_src(ctx, I["file"])}" width="{I["width"]}" height="{I["height"]}" '
+            f'alt="{escape(I["alt"])}" loading="lazy" decoding="async"></div>'
+        )
+    if kind == "yt":
+        url = "https://www.youtube.com/watch?v=" + S["yt"]
+        # shortcut: the thumbnail is hotlinked from YouTube, self-host it if that request ever needs to go
+        thumb = "" if ctx.mode == "spa" else f'<img src="https://i.ytimg.com/vi/{S["yt"]}/maxresdefault.jpg" width="1280" height="720" alt="" loading="lazy" decoding="async">'
+        return (
+            f'<div class="tl__frame"><a class="yt" href="{url}" data-yt="{S["yt"]}" data-title="{escape(S["yt_title"])}" target="_blank" rel="noopener noreferrer">'
+            f'{thumb}<span class="video-card__play">{PLAY}</span>'
+            f'<span class="sr-only">{C.TIMELINE["play"]}: {S["yt_title"]}</span></a></div>'
+        )
+    figs = "".join(f'<div class="tl__fig"><dt>{v}</dt><dd>{k}</dd></div>' for v, k in S["figures"])
+    return f'<dl class="tl__figs">{figs}</dl>'
+
+
+def timeline(ctx):
+    wh = ctx.id("work-h")
+    chapters, icons, n = [], [], 0
+    for r in C.EXPERIENCE["roles"]:
+        stops_cfg = C.TIMELINE[r["company"]]
+        used = {i for S in stops_cfg for i in S.get("bullets", [])}
+        bl = lambda idx: "".join(f"<li>{mark_figures(*r['bullets'][i])}</li>" for i in idx)
+        rest = [i for i in range(len(r["bullets"])) if i not in used]
+        stops, first = [], n
+        for S in stops_cfg:
+            sid = ctx.id(f"stop-{n}")
+            icons.append(f'<span class="tl__ico{"" if n else " is-on"}" data-i="{n}">{"".join(marker_ico(x) for x in S["ico"])}</span>')
+            text = f'<h4 id="{sid}">{S["title"]}</h4>'
+            if "desc" in S:
+                text += f'<p class="tile__desc">{S["desc"]}</p>'
+            if "bullets" in S:
+                text += f'<ul class="role__bullets">{bl(S["bullets"])}</ul>'
+            if "chips" in S:
+                text += '<p class="result result--row">' + "".join(f'<span class="result__chip">{c}</span>' for c in S["chips"]) + "</p>"
+            if "impact" in S:
+                text += f'<p class="tile__impact">{S["impact"]}</p>'
+            if "stat" in S:
+                text += f'<p class="tile__stat"><span class="tile__stat-v">{S["stat"][0]}</span><span class="tile__stat-k">{S["stat"][1]}</span></p>'
+            if "to" in S:
+                text += (
+                    f'<a class="tile__go btn btn--blue" href="{ctx.url(S["to"])}"><span class="btn__text">{U["read"]}</span>'
+                    f'<span class="sr-only">: {S["title"]}</span>{icon("arrow-right", "icon--next")}</a>'
+                )
+            stops.append(
+                f'<article class="tl__stop" data-i="{n}" data-n="{len(S["ico"])}" aria-labelledby="{sid}">'
+                f'<div class="tl__text">{text}</div><div class="tl__media">{stop_media(ctx, S)}</div></article>'
+            )
+            n += 1
+        chapters.append(
+            f'<section class="tl__ch"><header class="tl__head" data-i="{first}" data-n="{len(stops_cfg[0]["ico"])}">'
+            f'<p class="role__when"><time>{r["start"]}</time><span class="sr-only"> {U["to"]} </span>{icon("arrow-right", "role__arrow")}<time>{r["end"]}</time></p>'
+            f'<h3 class="tl__co">{r["company"]}</h3>'
+            f'<p class="tl__role">{r["title"]} · {r["place"]}</p>'
+            f'<p class="role__focus">{r["focus"]}</p>'
+            + (f'<ul class="role__bullets">{bl(rest)}</ul>' if rest else "")
+            + f'</header>{"".join(stops)}</section>'
+        )
+    return (
+        f'<section class="tl wrap" id="{ctx.id("work")}" aria-labelledby="{wh}" data-tl>'
+        f'<h2 class="h2" id="{wh}">{C.WORK["h2"]}</h2>'
+        '<div class="tl__body" data-i="0" data-n="1">'
+        f'<div class="tl__rail" aria-hidden="true"><span class="tl__marker">{"".join(icons)}</span></div>'
+        f'<div class="tl__list">{"".join(chapters)}</div>'
+        "</div></section>"
+    )
+
+
 def home_main(ctx):
-    H, P = C.HERO, C.PROOF
+    H = C.HERO
     h1 = ctx.id("hero-h")
     hero = (
         f'<section class="hero" aria-labelledby="{h1}"><div class="sg" data-sg aria-hidden="true"></div>'
@@ -405,46 +532,7 @@ def home_main(ctx):
         "</span></span></a>"
         "</div></section>"
     )
-    stats = "".join(
-        f'<div class="stats__item"><dt class="stats__v">{v}</dt><dd class="stats__k">{k}</dd><dd class="stats__co">{co}</dd></div>'
-        for v, k, co in P["stats"]
-    )
-    proof = (
-        f'<section class="stats wrap" aria-label="{escape(P["label"])}">'
-        f'<dl class="stats__grid">{stats}</dl>'
-        "</section>"
-    )
-    wh = ctx.id("work-h")
-    work = (
-        f'<section class="work wrap" id="{ctx.id("work")}" aria-labelledby="{wh}">'
-        f'<h2 class="h2" id="{wh}">{C.WORK["h2"]}</h2>'
-        f'<div class="work__grid">{tile_ml(ctx)}{tile_lc(ctx)}{tile_wb(ctx)}</div>'
-        "</section>"
-    )
-    E = C.EXPERIENCE
-    roles = []
-    for r in E["roles"]:
-        roles.append(
-            '<li class="role">'
-            f'<p class="role__when"><time>{r["start"]}</time><span class="sr-only"> {U["to"]} </span>{icon("arrow-right", "role__arrow")}<time>{r["end"]}</time></p>'
-            '<div class="role__main">'
-            f'<h3 class="role__title">{r["title"]}<span class="role__at">{r["company"]}</span></h3>'
-            f'<p class="role__place">{r["place"]}</p>'
-            f'<p class="role__focus">{r["focus"]}</p>'
-            '<ul class="role__bullets">' + "".join(f"<li>{mark_figures(b, figs)}</li>" for b, figs in r["bullets"]) + "</ul>"
-            "</div></li>"
-        )
-    eh = ctx.id("exp-h")
-    experience = (
-        f'<section class="exp wrap" id="{ctx.id("experience")}" aria-labelledby="{eh}">'
-        f'<h2 class="h2" id="{eh}">{E["h2"]}</h2>'
-        f'<ol class="roles">{"".join(roles)}</ol>'
-        '<dl class="exp__extra">'
-        f'<div><dt>{U["education"]}</dt>' + "".join(f"<dd>{x}</dd>" for x in E["education"]) + "</div>"
-        f'<div><dt>{U["skills"]}</dt><dd>' + " · ".join(E["skills"]) + "</dd></div>"
-        "</dl></section>"
-    )
-    return f'<main id="{ctx.id("main")}" tabindex="-1">{hero}{proof}{work}{experience}{about_section(ctx)}{closing(ctx)}</main>'
+    return f'<main id="{ctx.id("main")}" tabindex="-1">{hero}{timeline(ctx)}{about_section(ctx)}{closing(ctx)}</main>'
 
 
 def zbd_cta():
@@ -1086,7 +1174,7 @@ def head_static(ctx):
         f"<title>{escape(TITLE[ctx.page])}</title>",
         f'<meta name="description" content="{escape(DESC[ctx.page])}">',
         '<meta name="color-scheme" content="light dark">',
-        '<meta name="theme-color" content="#FFFFFA">',
+        '<meta name="theme-color" content="#0B0D14">',
         THEME_BOOT,
         f'<meta property="og:type" content="{"article" if ctx.page in ("ml", "lc", "wb") else "website"}">',
         f'<meta property="og:title" content="{escape(TITLE[ctx.page])}">',
@@ -1127,7 +1215,7 @@ def build_static():
         dest = out / ("404.html" if page == "nf" else PATH[page].strip("/") + "/index.html" if page != "home" else "index.html")
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(
-            f'<!doctype html><html lang="en" data-mode="static" data-theme="light"><head>{head_static(ctx)}</head>'
+            f'<!doctype html><html lang="en" data-mode="static" data-theme="dark"><head>{head_static(ctx)}</head>'
             f"<body>{diagrams.defs_svg()}{body(ctx)}{zoom_dialog()}</body></html>"
         )
     shutil.copy(ROOT / "src" / "site.css", out / "assets" / "site.css")
@@ -1153,6 +1241,8 @@ def build_static():
     shutil.copy(VENDOR / "jspdf-2.5.2" / "jspdf.umd.min.js", tools / "jspdf.umd.min.js")
     for f in ("MonaSans-Regular.ttf", "MonaSans-Bold.ttf"):
         shutil.copy(VENDOR / "tools" / f, tools / f)
+    for name in [S["img"]["file"] for stops in C.TIMELINE.values() if isinstance(stops, list) for S in stops if "img" in S]:
+        shutil.copy(ROOT / "assets-src" / name, out / "assets" / name)
     if C.ABOUT["portrait"]:
         name = C.ABOUT["portrait"]["file"]
         shutil.copy(ROOT / "assets-src" / name, out / "assets" / name)

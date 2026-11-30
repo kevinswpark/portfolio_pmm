@@ -1,6 +1,7 @@
 """Render the Open Graph card (1200x630) from the site's own CSS, type, header gradient, and hero card.
 
-The card uses the light theme, the site's default. Needs the local server on port 8765 serving dist/site.
+The card uses the light theme, the site's default; `python3 og.py dark` writes og-dark.png beside it
+without touching the site's card. Needs the local server on port 8765 serving dist/site.
 Renders with Playwright when it is installed, otherwise with headless Google Chrome."""
 import shutil, subprocess, sys
 from pathlib import Path
@@ -8,9 +9,11 @@ sys.path.insert(0, "src")
 import diagrams, content as C
 OUT = Path("dist/site"); tmp = OUT / "_og"; tmp.mkdir(exist_ok=True)
 URL = "http://127.0.0.1:8765/_og/index.html"
-PNG = OUT / "assets" / "og.png"
+THEME = sys.argv[1] if len(sys.argv) > 1 else "light"
+NAME = "og.png" if THEME == "light" else f"og-{THEME}.png"
+PNG = OUT / "assets" / NAME
 H = C.HERO
-(tmp / "index.html").write_text(f"""<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8">
+(tmp / "index.html").write_text(f"""<!doctype html><html lang="en" data-theme="{THEME}"><head><meta charset="utf-8">
 <link rel="stylesheet" href="/assets/fonts/fonts.css"><link rel="stylesheet" href="/assets/site.css">
 <style>html,body{{margin:0;width:1200px;height:630px;overflow:hidden;background:var(--ink-0)}}
 .og{{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;width:1200px;height:630px;padding:64px 72px;display:grid;grid-template-columns:1.25fr 1fr;gap:32px;align-items:center}}
@@ -53,4 +56,7 @@ try:
         with_chrome()
 finally:
     shutil.rmtree(tmp)
-Path("assets-src").mkdir(exist_ok=True); shutil.copy(PNG, "assets-src/og.png"); print("og done")
+Path("assets-src").mkdir(exist_ok=True); shutil.copy(PNG, f"assets-src/{NAME}")
+if THEME != "light":
+    PNG.unlink()  # only og.png ships with the site
+print("og done", NAME)

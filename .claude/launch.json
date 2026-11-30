@@ -22,6 +22,17 @@
         "8772"
       ],
       "port": 8772
+    },
+    {
+      "name": "timeline-preview",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-I",
+        "/private/tmp/claude-501/-Users-kevinpark-Documents-GitHub-portfolio-pmm/42388899-e6a1-4727-8f61-8d753dd5e476/scratchpad/tools/serve_dir.py",
+        "/private/tmp/claude-501/-Users-kevinpark-Documents-GitHub-portfolio-pmm/42388899-e6a1-4727-8f61-8d753dd5e476/scratchpad/site",
+        "8774"
+      ],
+      "port": 8774
     }
   ]
 }
