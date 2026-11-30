@@ -20,7 +20,7 @@ English-only product marketing portfolio built from the Notion brief "Kevin Park
   - `build.py` writes `dist/site/` and the single-file Artifact preview `dist/artifact/index.html`.
   - Work timeline: stops live in `TIMELINE` in `src/content.py`, keyed by company; `timeline()` in `build.py` draws them and the flags, `initTimeline()` in `src/site.js` swaps the marker icon. YouTube thumbnails are hotlinked from i.ytimg.com; the player loads only on click.
   - ZBD platform video: `assets-src/zbd-money-layer.mp4` (720p, about 22 MB, re-encoded from Kevin's 1080p master, which is not in the repo) and its poster frame. `LC["video"]` in `src/content.py` names them; the Money Lifecycle case study plays it under "Used across messaging, decks, and the website".
-  - `og.py` renders the social preview card in the light theme (needs the local server running; uses Playwright, or headless Chrome when Playwright is not installed). The build adds a short hash of the card to its URL so link previews refetch it.
+  - `og.py` renders the social preview card in the dark theme (`python3 og.py light` for a light one; needs the local server running; uses Playwright, or headless Chrome when Playwright is not installed). The build adds a short hash of the card to its URL so link previews refetch it.
   - `serve.py`, `verify.py`, `verify_spa.py`, `final_shots.py`: local server, Playwright checks, and review screenshots.
   - `.impeccable/sources/` keeps dated copies of the source text the checks compare against. The resume excerpt has the contact line and ZBD figures removed.
   - `DESIGN.md` and `.impeccable/design.json` document the design system, derived from the shipped build.
