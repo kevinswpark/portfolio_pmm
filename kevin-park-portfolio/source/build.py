@@ -582,11 +582,13 @@ def hero_cards(ctx):
 def home_main(ctx):
     H = C.HERO
     h1 = ctx.id("hero-h")
+    # The reel ends on a copy of the first word so the loop has no seam. Only the first word is read aloud.
+    reel = f'<span>{H["h1_em"]}</span>' + "".join(f'<span aria-hidden="true">{w}</span>' for w in H["h1_words"][1:] + H["h1_words"][:1])
     hero = (
         f'<section class="hero" aria-labelledby="{h1}"><div class="sg" data-sg aria-hidden="true"></div>'
         '<div class="wrap hero__grid">'
         '<div class="hero__text">'
-        f'<h1 id="{h1}" tabindex="-1">{H["h1_before"]}<span class="story">{H["h1_em"]}</span>{H["h1_after"]}</h1>'
+        f'<h1 id="{h1}" tabindex="-1">{H["h1_before"]}<span class="roll story"><span class="roll__reel">{reel}</span></span><br>{H["h1_after"]}</h1>'
         '<div class="hero__lower">'
         f'<p class="hero__sub">{H["sub"]}</p>'
         '<div class="actions">'

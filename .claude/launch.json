@@ -55,6 +55,17 @@
         "8778"
       ],
       "port": 8778
+    },
+    {
+      "name": "roll-preview",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-I",
+        "/private/tmp/claude-501/-Users-kevinpark--claude-spares-spare-aHZ4SW/c6235e7c-723d-40e6-aa36-7366928b09dc/scratchpad/tools/serve_dir.py",
+        "/private/tmp/claude-501/-Users-kevinpark--claude-spares-spare-aHZ4SW/c6235e7c-723d-40e6-aa36-7366928b09dc/scratchpad/site",
+        "8780"
+      ],
+      "port": 8780
     }
   ]
 }
