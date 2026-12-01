@@ -53,6 +53,128 @@
     });
   }
 
+  /* ---------- hero stack and card reader ----------
+     The next case study comes to the front every few seconds (paused while hovered or focused, stopped once someone
+     picks a card, never under reduced motion). The front card can be dragged onto the reader with a mouse or pen;
+     a click or tap sends it there itself. Either way the reader approves it and the case study opens.
+     Touch does not drag, so the page still scrolls under a finger. Without this script every card is a plain link. */
+  function initDeck(scope) {
+    (scope || document).querySelectorAll("[data-deck]").forEach(function (deck) {
+      if (deck.__deck) return;
+      deck.__deck = true;
+      var cards = Array.prototype.slice.call(deck.children), n = cards.length, held = false, stopped = false;
+      var reader = deck.parentElement.querySelector("[data-reader]"), drag = null, busy = false, skipClick = false;
+      function front(card) {
+        var k = +card.getAttribute("data-pos");
+        if (!k) return;
+        cards.forEach(function (c) {
+          var p = +c.getAttribute("data-pos");
+          c.classList.toggle("is-out", p === 0);
+          c.setAttribute("data-pos", (p - k + n) % n);
+        });
+      }
+      /* A distance on screen, as a distance on the tilted deck (its 2D part, inverted). */
+      function local(dx, dy) {
+        var m = new DOMMatrix(getComputedStyle(deck).transform), det = m.m11 * m.m22 - m.m21 * m.m12;
+        return [(dx * m.m22 - dy * m.m21) / det, (dy * m.m11 - dx * m.m12) / det];
+      }
+      function place(card, x, y, s) {
+        card.style.setProperty("--dx", x.toFixed(1) + "px");
+        card.style.setProperty("--dy", y.toFixed(1) + "px");
+        card.style.setProperty("--ds", s);
+      }
+      function centre(el) { var r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+      function near(card) {
+        var c = centre(card), r = reader.getBoundingClientRect(), pad = 36;
+        return c[0] > r.left - pad && c[0] < r.right + pad && c[1] > r.top - pad && c[1] < r.bottom + pad;
+      }
+      function reset() {
+        busy = false;
+        reader.classList.remove("is-near", "is-paid");
+        deck.classList.remove("is-paying");
+        cards.forEach(function (c) {
+          c.classList.remove("is-paid", "is-drag");
+          ["--dx", "--dy", "--ds"].forEach(function (v) { c.style.removeProperty(v); });
+        });
+      }
+      /* The card shrinks onto the contactless mark, the lights run, the receipt prints, the case study opens. */
+      function pay(card) {
+        busy = stopped = true;
+        var s = 0.42, c = centre(card), t = centre(reader.querySelector(".reader__wave"));
+        var d = local(t[0] - c[0], t[1] - c[1]);
+        /* The card scales from its top right corner, so its centre is carried back by half of what it loses. */
+        place(card,
+          (parseFloat(card.style.getPropertyValue("--dx")) || 0) + d[0] - (1 - s) * card.offsetWidth / 2,
+          (parseFloat(card.style.getPropertyValue("--dy")) || 0) + d[1] + (1 - s) * card.offsetHeight / 2, s);
+        reader.querySelector("[data-receipt-brand]").textContent = card.getAttribute("data-brand");
+        reader.querySelector("[data-receipt-line]").textContent = card.querySelector(".card3d__line").textContent;
+        card.classList.add("is-paid");
+        deck.classList.add("is-paying");
+        reader.classList.remove("is-near");
+        reader.classList.add("is-paid");
+        setTimeout(function () {
+          location.href = card.href;
+          setTimeout(reset, 700); /* the single-file build stays on this document */
+        }, 1500);
+      }
+      window.addEventListener("pageshow", function (e) { if (e.persisted) reset(); });
+      deck.addEventListener("animationend", function (e) { e.target.classList.remove("is-out"); });
+
+      deck.addEventListener("pointerdown", function (e) {
+        var c = e.target.closest('[data-pos="0"]');
+        if (!c || !reader || busy || e.button || e.pointerType === "touch") return;
+        drag = { card: c, x: e.clientX, y: e.clientY, moved: false };
+      });
+      deck.addEventListener("pointermove", function (e) {
+        if (!drag) return;
+        var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (!drag.moved) {
+          if (dx * dx + dy * dy < 36) return;
+          drag.moved = true;
+          drag.card.setPointerCapture(e.pointerId);
+          drag.card.classList.add("is-drag");
+        }
+        var d = local(dx, dy);
+        place(drag.card, d[0], d[1], 1);
+        reader.classList.toggle("is-near", near(drag.card));
+      });
+      function drop() {
+        var d = drag;
+        drag = null;
+        if (!d || !d.moved) return;
+        skipClick = true;
+        setTimeout(function () { skipClick = false; }, 60);
+        d.card.classList.remove("is-drag");
+        if (reader.classList.contains("is-near")) pay(d.card); else reset();
+      }
+      deck.addEventListener("pointerup", drop);
+      deck.addEventListener("pointercancel", drop);
+
+      deck.addEventListener("click", function (e) {
+        stopped = true;
+        var c = e.target.closest("[data-pos]");
+        if (!c) return;
+        if (skipClick || busy) { e.preventDefault(); return; }
+        /* A card behind the front one comes forward on the first click. */
+        if (+c.getAttribute("data-pos")) { e.preventDefault(); front(c); return; }
+        if (!reader || reduce.matches || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        pay(c);
+      });
+      deck.addEventListener("focusin", function (e) {
+        held = true;
+        if (e.target.matches("[data-pos]:focus-visible")) front(e.target);
+      });
+      deck.addEventListener("focusout", function () { held = false; });
+      deck.addEventListener("pointerenter", function () { held = true; });
+      deck.addEventListener("pointerleave", function () { held = false; });
+      setInterval(function () {
+        if (held || stopped || drag || document.hidden || reduce.matches || !deck.offsetParent) return;
+        front(deck.querySelector('[data-pos="1"]'));
+      }, 4500);
+    });
+  }
+
   /* ---------- light and dark ----------
      Dark is the default. The boot script in <head> sets data-theme before paint (light only when saved).
      The switch saves the choice and reveals the new theme in a circle growing from the button. */
@@ -342,7 +464,7 @@
   }
   initContact();
 
-  if (MODE !== "spa") { initTilt(document); initRail(document); initTimeline(document); return; }
+  if (MODE !== "spa") { initTilt(document); initDeck(document); initRail(document); initTimeline(document); return; }
 
   /* ---------- spa router (Artifact build) ---------- */
   var views = Array.prototype.slice.call(document.querySelectorAll("[data-view]"));
@@ -381,6 +503,7 @@
         if (h1) h1.focus({ preventScroll: true });
       }
       initTilt(next);
+      initDeck(next);
       initRail(next);
       initTimeline(next);
     }

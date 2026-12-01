@@ -33,6 +33,17 @@
         "8774"
       ],
       "port": 8774
+    },
+    {
+      "name": "deck-preview",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-I",
+        "/private/tmp/claude-501/-Users-kevinpark--claude-spares-spare-HtLVlc/ddce1971-2e62-460b-9c85-c40538c96da9/scratchpad/tools/serve_dir.py",
+        "/private/tmp/claude-501/-Users-kevinpark--claude-spares-spare-HtLVlc/ddce1971-2e62-460b-9c85-c40538c96da9/scratchpad/site",
+        "8776"
+      ],
+      "port": 8776
     }
   ]
 }

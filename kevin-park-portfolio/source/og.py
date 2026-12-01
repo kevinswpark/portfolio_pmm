@@ -19,6 +19,7 @@ H = C.HERO
 .og{{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;width:1200px;height:630px;padding:64px 72px;display:grid;grid-template-columns:1.25fr 1fr;gap:32px;align-items:center}}
 .og h1{{font-size:76px;line-height:1.04;letter-spacing:-.03em;font-weight:500;font-stretch:106%;color:var(--fg);max-width:9.5em}}
 .og p{{margin-top:28px;font-size:23px;line-height:1.4;font-weight:500;color:var(--fg-2)}}
+.og__card .card3d{{margin:0}}
 .og__card{{perspective:1100px;justify-self:end;width:430px;margin-right:8px}}
 .og .sg__canvas{{transition:none}}
 /* the card has no bottom fade into a page, so the scrim only calms the text side */
