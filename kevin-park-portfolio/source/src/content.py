@@ -4,7 +4,7 @@ Sources, used word for word:
   BRIEF   Notion "Kevin Park Website" portfolio brief
   NOTION  Notion "The Money Layer for Games (EN)" case study
   RESUME  Kevin_Park_Resume (uploaded 2026-09-27)
-  ZBD     zbdpay.com, checked 2026-09-27 (quoted, not ours)
+  ZBD     zbdpay.com, checked 2026-09-27 and again 2026-12-01 after its redesign (quoted, not ours)
   KEVIN   copy Kevin supplied in chat (.impeccable/sources/kevin-chat-*.txt)
 Strings under UI are navigation, labels, and buttons added where no source
 text exists. Keep them short and functional.
@@ -30,6 +30,8 @@ UI = {
     "final": "Final work",
     "view_zbd": "View on zbdpay.com",
     "proof": "Published on zbdpay.com",  # AUDIT M06
+    "view_archive": "View the archived homepage",  # UI 2026-12-01
+    "proof_archived": "Archived from zbdpay.com, Nov 12, 2026",  # UI 2026-12-01
     "drawn": "Drawn for this site.",
     "next": "Next case study",
     "follows": "Follows",
@@ -83,7 +85,7 @@ WORK = {
         "title": "Giving ZBD one line to explain itself",  # KEVIN 2026-11-10 (outcome-led tile title; case study keeps its BRIEF title)
         "problem": "ZBD offered financial infrastructure for games, but we lacked a consistent way to explain its role. I developed “The Money Layer for Games” to give the company a shared description.",  # AUDIT H04
         "result": "The Money Layer for Games",
-        "impact": "ZBD uses the line on its public website.",  # AUDIT H04, M06
+        "impact": "The line headlined ZBD’s website until its late-2026 redesign.",  # DRAFT 2026-12-01 for Kevin to review (see EDITS)
     },
     "lc": {
         "title": "The Money Lifecycle",  # NOTION page title
@@ -287,7 +289,9 @@ ML = {  # NOTION, verbatim; deck from BRIEF
             ("quote", "I had been trying to find the right words before I could see the relationship. Once I pictured the barrier and the layer that could bridge it, the line followed."),
         ]},
     ],
-    "proof_rows": [  # ZBD, quoted
+    # zbdpay.com dropped the line in its late-2026 redesign, so the proof card and the Final work link point at this snapshot.
+    "archive": "https://web.archive.org/web/20261112140954/https://zbdpay.com/",
+    "proof_rows": [  # ZBD, quoted; live until the redesign, now read from the snapshot above
         ("Homepage headline", "The Money Layer for Games."),
         ("Page title", "ZBD - The Money Layer for Games"),
         ("Meta description", "ZBD is the money layer for games, the licensed financial infrastructure that turns money movement into a driver of engagement, revenue, and loyalty."),
@@ -325,7 +329,7 @@ LC = {  # NOTION "The Money Lifecycle"; deck from BRIEF. Edited lines are listed
         ]},
         {"id": "use", "h2": "Used across messaging, decks, and the website", "blocks": [  # AUDIT L02
             ("p", "I used the lifecycle in the ZBD Platform messaging framework and sales decks, and leadership began using the same language. We could explain the product suite without assigning each product to a single stage."),  # AUDIT L06
-            ("p", "The same language appears on ZBD’s homepage, the Embedded Accounts page, and the August 2026 platform launch post. I also created the platform and product videos used across the site."),  # AUDIT L06
+            ("p", "The same language ran on ZBD’s homepage and Embedded Accounts page, and it is still in the August 2026 platform launch post. ZBD’s late-2026 redesign kept the lifecycle on the homepage and renamed the middle stage Money Around. I also created the platform and product videos."),  # DRAFT 2026-12-01 for Kevin to review (see EDITS)
             ("fig", "platform_video"),  # KEVIN 2026-11-10: ZBD_COMBO_V7.mp4, placed under the sentence that mentions the videos
             ("fig", "proof"),
         ]},
@@ -337,12 +341,12 @@ LC = {  # NOTION "The Money Lifecycle"; deck from BRIEF. Edited lines are listed
         "tried": ["Pay-in", "Pay Through", "Payout"],
         "final": ["Money In", "Money Through", "Money Out"],
     },
-    "proof_rows": [  # ZBD, quoted verbatim; checked 2026-09-27
-        ("Homepage", "https://zbdpay.com/", "Power the full lifecycle of money in games"),
-        ("Embedded Accounts page", "https://zbdpay.com/embedded-accounts", "Programmable financial infrastructure inside your game to power the full money lifecycle: money in, money through, and money out."),
+    "proof_rows": [  # ZBD, quoted verbatim; checked 2026-12-01. Embedded Accounts dropped its line in the redesign, so that row links to a snapshot.
+        ("Homepage", "https://zbdpay.com/", "Operate across the full money lifecycle and keep money flowing around your economy, so engagement and revenue continuously grow."),
+        ("Embedded Accounts page, archived Nov 19, 2026", "https://web.archive.org/web/20261119055442/https://zbdpay.com/embedded-accounts", "Programmable financial infrastructure inside your game to power the full money lifecycle: money in, money through, and money out."),
         ("Platform launch post, Aug 24, 2026", "https://zbdpay.com/blog/introducing-zbds-embedded-financial-infrastructure-for-games", "We’re introducing our embedded financial infrastructure for games, giving studios a single platform to power the full money lifecycle."),
     ],
-    "fig_source": "Stage names as published on zbdpay.com.",
+    "fig_source": "Stage names as published on zbdpay.com in August 2026.",
     # Platform video supplied by Kevin 2026-11-10 (ZBD_COMBO_V7.mp4, 1080p, 2:16), re-encoded to 720p for the web.
     "video": {"file": "zbd-money-layer.mp4", "poster": "zbd-money-layer-poster.jpg", "width": 1280, "height": 720},
 }
@@ -453,6 +457,20 @@ EDITS.append({
     "why": "Kevin said to edit freely. Shortened to plain sentences. “Pioneered co-marketing efforts in the remittance industry” is left out until there is a source for it.",
     "from": "Developed a product narrative highlighting the emotional appeal of gaining extra benefits while transitioning to a better service. The TV commercial was strategically launched following the product's relaunch and new partnerships, emphasizing its competitiveness and reliability. This campaign pioneered co-marketing efforts in the remittance industry, setting the stage for viral marketing activities in Nepal.",
     "to": TIMELINE["WireBarley"][1]["desc"],
+})
+
+EDITS.append({
+    "where": "Money Layer, impact line (homepage timeline and proof caption)",
+    "why": "zbdpay.com was redesigned between 2026-11-19 and 2026-12-01 and no longer uses the line in its headline, title, or meta description. Draft for Kevin to review.",
+    "from": "ZBD uses the line on its public website.",
+    "to": WORK["ml"]["impact"],
+})
+
+EDITS.append({
+    "where": "Money Lifecycle, Used across messaging, decks, and the website, paragraph 2",
+    "why": "After the redesign the Embedded Accounts page has no lifecycle wording, the homepage calls the middle stage Money Around, and the homepage has no video. Draft for Kevin to review.",
+    "from": "The same language appears on ZBD’s homepage, the Embedded Accounts page, and the August 2026 platform launch post. I also created the platform and product videos used across the site.",
+    "to": "The same language ran on ZBD’s homepage and Embedded Accounts page, and it is still in the August 2026 platform launch post. ZBD’s late-2026 redesign kept the lifecycle on the homepage and renamed the middle stage Money Around. I also created the platform and product videos.",
 })
 
 NF = {"h1": "Page not found", "home": "Go to the homepage"}  # UI

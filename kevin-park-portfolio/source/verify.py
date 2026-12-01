@@ -26,7 +26,7 @@ def norm(s):
 
 # ---------- 1. copy is verbatim from its sources ----------
 SOURCES = ["notion-2026-09-27.txt", "notion-lifecycle-2026-09-27.txt", "resume-excerpt-2026-09-27.txt",
-           "zbdpay-2026-09-27.json", "zbdpay-lifecycle-2026-09-27.json", "wirebarley-case-study-2026-10-05.md",
+           "zbdpay-2026-09-27.json", "zbdpay-lifecycle-2026-09-27.json", "zbdpay-2026-12-01.json", "wirebarley-case-study-2026-10-05.md",
            "copy-audit-2026-10-05.md", "kevin-chat-2026-10-05.txt", "kevin-chat-2026-10-11.txt", "kevin-chat-2026-11-05.txt", "kevin-chat-2026-11-10.txt", "kevin-chat-2026-11-24.txt", "kevin-chat-2026-11-25.txt", "kevin-chat-2026-11-26.txt", "kevin-chat-2026-11-30.txt"]
 SRC = norm(" ".join(Path(".impeccable/sources", f).read_text() for f in SOURCES))
 AB = C.ABOUT
@@ -115,8 +115,10 @@ check("ZBD leads with the Money Layer bullet, then the website and demos bullets
 check("ZBD shows three bullets, the other roles two", [len(r["bullets"]) for r in C.EXPERIENCE["roles"]] == [3, 2, 2], [len(r["bullets"]) for r in C.EXPERIENCE["roles"]])
 for page in ("money-layer", "money-lifecycle"):
     html = Path(f"dist/site/work/{page}/index.html").read_text()
-    host = re.search(r'<a class="proof__host" href="https://zbdpay.com/"', html)
-    cta = re.search(r'<span class="pill">Final work</span><a class="fig__cta" href="https://zbdpay.com/" target="_blank"', html)
+    # Money Layer points at the archived homepage: zbdpay.com dropped the line in its late-2026 redesign.
+    to = re.escape(C.ML["archive"] if page == "money-layer" else "https://zbdpay.com/")
+    host = re.search(rf'<a class="proof__host" href="{to}"', html)
+    cta = re.search(rf'<span class="pill">Final work</span><a class="fig__cta" href="{to}" target="_blank"', html)
     check(f"{page}: zbdpay.com pill is a link and Final work ends with a zbdpay.com CTA", host and cta, [bool(host), bool(cta)])
 
 
@@ -285,7 +287,7 @@ async def main():
           prev: !!document.querySelector('.next .tile--wb'),
         })""")
         check("Lifecycle page has 5 sections, no in-progress label, links back to Money Layer", lc["rail"] == 5 and not lc["status"] and lc["back"] and lc["prev"], lc)
-        check("Lifecycle proof links point at zbdpay.com", len(lc["proof"]) == 3 and all(u.startswith("https://zbdpay.com/") for u in lc["proof"]), lc["proof"])
+        check("Lifecycle proof links point at zbdpay.com", len(lc["proof"]) == 3 and all(re.match(r"(https://web\.archive\.org/web/\d+/)?https://zbdpay\.com/", u) for u in lc["proof"]), lc["proof"])
         await pg.goto(BASE + "/work/wirebarley/", wait_until="networkidle")
         wb = await pg.evaluate("""() => ({
           rail: document.querySelectorAll('.rail a[data-target]').length,
