@@ -1,0 +1,12 @@
+{"checked": "2026-12-01", "method": "Live DOM read of zbdpay.com in the Claude browser pane (fetch + DOMParser), and raw HTML of the Wayback Machine snapshots listed here",
+ "why": "ZBD redesigned zbdpay.com between 2026-11-19 and 2026-12-01. The homepage headline, page title, and meta description no longer use The Money Layer for Games. The lifecycle is still on the homepage with the middle stage renamed Money Around.",
+ "live": [
+  {"url": "https://zbdpay.com/", "title": "ZBD - Connecting Economies. Growing Play.", "meta_description": "Payments Built for the Games Industry. Reward player contribution to grow your game, marketplace, or platform.", "lifecycle_heading": "Growth Happens When Money Keeps Moving.", "lifecycle_lead": "Operate across the full money lifecycle and keep money flowing around your economy, so engagement and revenue continuously grow.", "stage_labels": ["Money In", "Money Around", "Money Out"]},
+  {"url": "https://zbdpay.com/embedded-accounts", "title": "ZBD Embedded Accounts - Let Players Buy, Sell and Trade", "note": "No lifecycle wording on the page any more."},
+  {"url": "https://zbdpay.com/blog/introducing-zbds-embedded-financial-infrastructure-for-games", "note": "Unchanged. First sentence and the money in, money through, money out stages still as in zbdpay-lifecycle-2026-09-27.json."},
+  {"url": "https://zbdpay.com/blog/gamescom-2026-recap-bringing-the-money-layer-for-games-to-life", "title": "Gamescom 2026 Recap: Bringing the Money Layer for Games to Life", "date": "Aug 31, 2026"}
+ ],
+ "archived": [
+  {"url": "https://web.archive.org/web/20261112140954/https://zbdpay.com/", "title": "ZBD - The Money Layer for Games", "h1": "The Money Layer for Games.", "meta_description": "ZBD is the money layer for games, the licensed financial infrastructure that turns money movement into a driver of engagement, revenue, and loyalty."},
+  {"url": "https://web.archive.org/web/20261119055442/https://zbdpay.com/embedded-accounts", "opening": "Programmable financial infrastructure inside your game to power the full money lifecycle: money in, money through, and money out."}
+ ]}

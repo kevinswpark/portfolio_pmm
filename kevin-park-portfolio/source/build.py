@@ -535,16 +535,16 @@ def home_main(ctx):
     return f'<main id="{ctx.id("main")}" tabindex="-1">{hero}{timeline(ctx)}{about_section(ctx)}{closing(ctx)}</main>'
 
 
-def zbd_cta():
+def zbd_cta(href="https://zbdpay.com/", label=U["view_zbd"]):
     return (
-        f'<a class="fig__cta" href="https://zbdpay.com/" target="_blank" rel="noopener noreferrer">{U["view_zbd"]}'
+        f'<a class="fig__cta" href="{href}" target="_blank" rel="noopener noreferrer">{label}'
         f'{icon("arrow-up-right")}<span class="sr-only"> {U["new_tab"]}</span></a>'
     )
 
 
-def zbd_host():
+def zbd_host(href="https://zbdpay.com/"):
     return (
-        '<a class="proof__host" href="https://zbdpay.com/" target="_blank" rel="noopener noreferrer"><span class="proof__dot"></span>'
+        f'<a class="proof__host" href="{href}" target="_blank" rel="noopener noreferrer"><span class="proof__dot"></span>'
         f'zbdpay.com{icon("arrow-up-right")}<span class="sr-only"> {U["new_tab"]}</span></a>'
     )
 
@@ -655,7 +655,7 @@ def figure(kind, ctx):
         return (
             '<figure class="fig">'
             f'<div class="fig__panel fig__panel--grad"><p class="specimen">{C.WORK["ml"]["result"]}</p></div>'
-            f'<figcaption><span class="pill">{U["final"]}</span>{zbd_cta()}</figcaption></figure>'
+            f'<figcaption><span class="pill">{U["final"]}</span>{zbd_cta(M["archive"], U["view_archive"])}</figcaption></figure>'
         )
     if kind == "step":
         return (
@@ -701,9 +701,9 @@ def figure(kind, ctx):
     return (
         '<figure class="fig">'
         '<div class="panel fig__panel fig__panel--proof">'
-        f'{zbd_host()}'
+        f'{zbd_host(M["archive"])}'
         f'<dl class="proof">{rows}</dl></div>'
-        f'<figcaption><span class="pill">{U["proof"]}</span>{C.WORK["ml"]["impact"]}</figcaption></figure>'
+        f'<figcaption><span class="pill">{U["proof_archived"]}</span>{C.WORK["ml"]["impact"]}</figcaption></figure>'
     )
 
 
