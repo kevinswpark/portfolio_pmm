@@ -22,6 +22,8 @@
   --blue: #0052FF;
   /* Kevin's mark: near white, cooling a touch toward the tail. Light theme swaps to ink. */
   --mark-a: #FFFFFF; --mark-b: #D5E0FF;
+  /* its shading: four faint navy facets stack up, the ball fades to the deeper one */
+  --mark-shade: rgb(10 16 48 / .15); --mark-shade-deep: rgb(10 16 48 / .38);
   --blue-hover: #1F66FF;
   --blue-ink: #8FB0FF;
   --amber-ink: #2A1A00;
@@ -93,6 +95,7 @@
   --prose: #2B2A25;
   --blue-ink: #0040C9;
   --mark-a: #1A1915; --mark-b: #2B3A66;
+  --mark-shade: rgb(255 255 250 / .13); --mark-shade-deep: rgb(255 255 250 / .32);
   --blue-ink-rgb: 0 64 201;
   --focus: #0040C9;
   --amber-text: #8F5200;
@@ -383,7 +386,8 @@ html.is-theming::view-transition-old(root), html.is-theming::view-transition-new
 .card3d__top { display: flex; justify-content: space-between; align-items: center; }
 .card3d__kicker { font-size: var(--t-label); font-weight: 500; opacity: .88; }
 .card3d__art { align-self: center; min-height: 0; height: 100%; display: flex; align-items: center; gap: 20px; }
-.card3d__mark { height: 30px; width: auto; flex: none; }
+/* The cards keep a white mark in both themes, so they keep the navy shading too. */
+.card3d__mark { height: 30px; width: auto; flex: none; --mark-shade: rgb(10 16 48 / .15); --mark-shade-deep: rgb(10 16 48 / .38); }
 .card3d__x { width: 10px; height: 10px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; opacity: .7; }
 /* The EMV chip: brushed gold with contact lines, the one material object on the site. */
 .card3d__chip {

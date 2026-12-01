@@ -150,7 +150,17 @@ MARK_DEFS = (
     '<stop offset=".15" style="stop-color:var(--mark-a)"/><stop offset="1" style="stop-color:var(--mark-b)"/></linearGradient>'
     '<linearGradient id="kp-mark-tone" x1="1" y1="0" x2="0" y2="1">'
     '<stop offset=".15" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".78"/></linearGradient>'
-    '<filter id="kp-pearl" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'
+    # The silhouette and its shading live here once; each mark is two <use>s. The shade tint and the ball's fade
+    # read --mark-shade and --mark-shade-deep where the mark is used, so the cards can keep their own.
+    f'<path id="kp-s" fill-rule="evenodd" clip-rule="evenodd" d="{diagrams.MARK}"/>'
+    '<clipPath id="kp-c"><use href="#kp-s"/></clipPath>'
+    '<radialGradient id="kp-bg" cx=".4" cy=".36" r=".66"><stop offset=".45" stop-color="#fff" stop-opacity="0"/>'
+    '<stop offset="1" stop-color="#fff"/></radialGradient>'
+    '<mask id="kp-bm"><circle cx="{0}" cy="{1}" r="{2}" fill="url(#kp-bg)"/></mask>'.format(*diagrams.MARK_BALL)
+    + '<g id="kp-sh" clip-path="url(#kp-c)" style="fill:var(--mark-shade)">'
+    + "".join(f'<path d="{d}"/>' for d in diagrams.MARK_SHADE)
+    + '<circle cx="{0}" cy="{1}" r="{2}" mask="url(#kp-bm)" style="fill:var(--mark-shade-deep)"/></g>'.format(*diagrams.MARK_BALL)
+    + '<filter id="kp-pearl" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'
     '<feTurbulence type="fractalNoise" baseFrequency=".07 .13" numOctaves="2" seed="11"/><feColorMatrix values=".8 0 0 0 .6 0 .8 0 0 .6 0 0 .8 0 .62 0 0 0 0 1" result="p"/><feBlend in="SourceGraphic" in2="p" mode="multiply"/><feComposite in2="SourceGraphic" operator="in" result="s"/><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="3"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0 0 0 -.26" result="g"/><feComposite in="s" in2="g" operator="out"/>'
     "</filter></defs></svg>"
 )
@@ -162,7 +172,7 @@ CROSS = '<svg class="card3d__x" viewBox="0 0 12 12" aria-hidden="true" focusable
 
 def mark_svg(cls="", paint="kp-mark"):
     return (f'<svg{cls and f" class={chr(34)}{cls}{chr(34)}"} viewBox="{diagrams.MARK_VIEWBOX}" style="filter:url(#kp-pearl)" '
-            f'aria-hidden="true" focusable="false"><path fill="url(#{paint})" fill-rule="evenodd" d="{diagrams.MARK}"/></svg>')
+            f'aria-hidden="true" focusable="false"><use href="#kp-s" fill="url(#{paint})"/><use href="#kp-sh"/></svg>')
 
 
 def mark_logo():
