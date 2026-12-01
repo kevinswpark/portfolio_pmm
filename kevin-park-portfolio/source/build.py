@@ -141,13 +141,32 @@ def resume_href(ctx):
     return "/assets/" + name
 
 
+MARK_DEFS = (
+    # One copy per document. Every mark points here, so its paint follows the theme tokens (--mark-a, --mark-b).
+    # kp-pearl is the mother-of-pearl finish: slow pastel clouds multiplied into the paint, then a faint fine grain.
+    # It runs in CSS pixels on the <svg> box, so the texture keeps its scale at any mark size.
+    '<svg class="mark-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>'
+    '<linearGradient id="kp-mark" x1="1" y1="0" x2="0" y2="1">'
+    '<stop offset=".15" style="stop-color:var(--mark-a)"/><stop offset="1" style="stop-color:var(--mark-b)"/></linearGradient>'
+    '<linearGradient id="kp-mark-tone" x1="1" y1="0" x2="0" y2="1">'
+    '<stop offset=".15" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".78"/></linearGradient>'
+    '<filter id="kp-pearl" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'
+    '<feTurbulence type="fractalNoise" baseFrequency=".07 .13" numOctaves="2" seed="11"/><feColorMatrix values=".8 0 0 0 .6 0 .8 0 0 .6 0 0 .8 0 .62 0 0 0 0 1" result="p"/><feBlend in="SourceGraphic" in2="p" mode="multiply"/><feComposite in2="SourceGraphic" operator="in" result="s"/><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="1" seed="3"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0 0 0 -.26" result="g"/><feComposite in="s" in2="g" operator="out"/>'
+    "</filter></defs></svg>"
+)
+
+
+# Company × Kevin on the hero cards: the work was his.
+CROSS = '<svg class="card3d__x" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 2l8 8M10 2l-8 8"/></svg>'
+
+
+def mark_svg(cls="", paint="kp-mark"):
+    return (f'<svg{cls and f" class={chr(34)}{cls}{chr(34)}"} viewBox="{diagrams.MARK_VIEWBOX}" style="filter:url(#kp-pearl)" '
+            f'aria-hidden="true" focusable="false"><path fill="url(#{paint})" fill-rule="evenodd" d="{diagrams.MARK}"/></svg>')
+
+
 def mark_logo():
-    return (
-        '<span class="logo" aria-hidden="true"><svg viewBox="0 0 64 64">'
-        '<rect width="64" height="64" rx="16" fill="#0052FF"/>'
-        '<path d="M12 22C26 22 30 32 38 32M12 42C26 42 30 32 38 32" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3.5"/>'
-        '<path d="M38 32H52" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/></svg></span>'
-    )
+    return f'<span class="logo" aria-hidden="true">{mark_svg()}</span>'
 
 
 def tools_menu(ctx):
@@ -510,6 +529,12 @@ def timeline(ctx):
     )
 
 
+def tap_icon(cls):
+    # The contactless mark, on the reader and on every card.
+    return (f'<svg class="{cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+            '<path d="M6 9.5a3.5 3.5 0 0 1 0 5M10 7a7 7 0 0 1 0 10M14 4.5a10.5 10.5 0 0 1 0 15"/></svg>')
+
+
 def hero_reader():
     # Decorative: every card is already a link. Dragging or clicking the front card "pays" here, then the case study opens.
     H = C.HERO
@@ -519,7 +544,7 @@ def hero_reader():
         f'<b data-receipt-brand></b><span data-receipt-line></span><i>{H["receipt_note"]}</i></div></div>'
         '<div class="reader__body"><span class="reader__leds"><i></i><i></i><i></i><i></i></span>'
         f'<span class="reader__screen"><span class="reader__idle">{H["reader_idle"]}</span><span class="reader__ok">{H["reader_ok"]}</span></span>'
-        '<svg class="reader__wave" viewBox="0 0 24 24" focusable="false"><path d="M6 9.5a3.5 3.5 0 0 1 0 5M10 7a7 7 0 0 1 0 10M14 4.5a10.5 10.5 0 0 1 0 15"/></svg>'
+        f'{tap_icon("reader__wave")}'
         "</div></div>"
     )
 
@@ -533,8 +558,8 @@ def hero_cards(ctx):
         out.append(
             f'<a class="card3d__face card3d__face--{c["tone"]}" data-pos="{i}" href="{ctx.url(c["to"])}" '
             f'aria-label="{escape(U["read"])}: {escape(C.WORK[c["to"]]["title"])}" data-brand="{escape(c["brand"])}" draggable="false">'
-            f'<span class="card3d__top">{icon("arrow-up-right", "card3d__go")}</span>'
-            f'<span class="card3d__art"><span class="card3d__brand">{logo(c["logo"])}{"" if c["logo"] == "zbd" else c["brand"]}</span>{diagrams.lines_svg()}</span>'
+            f'<span class="card3d__top">{tap_icon("card3d__tap")}{icon("arrow-up-right", "card3d__go")}</span>'
+            f'<span class="card3d__art"><span class="card3d__brand">{logo(c["logo"])}{CROSS}{mark_svg("card3d__mark", "kp-mark-tone")}</span></span>'
             f'<span class="card3d__say"><span class="card3d__was">{escape(c["was"])}</span>'
             f'<span class="card3d__line{flow}">{line}</span></span>'
             f'<span class="card3d__bottom"><span class="card3d__kicker">{escape(c["kicker"])}</span></span>'
@@ -1244,7 +1269,7 @@ def build_static():
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(
             f'<!doctype html><html lang="en" data-mode="static" data-theme="dark"><head>{head_static(ctx)}</head>'
-            f"<body>{diagrams.defs_svg()}{body(ctx)}{zoom_dialog()}</body></html>"
+            f"<body>{MARK_DEFS}{body(ctx)}{zoom_dialog()}</body></html>"
         )
     shutil.copy(ROOT / "src" / "site.css", out / "assets" / "site.css")
     shutil.copy(ROOT / "src" / "site.js", out / "assets" / "site.js")
@@ -1318,7 +1343,7 @@ def build_artifact():
         + THEME_BOOT + "\n"
         f'<meta name="description" content="{escape(C.META["home_desc"])}">\n'
         f"<style>{font_css_inline()}\n{css}</style>\n"
-        + diagrams.defs_svg()
+        + MARK_DEFS
         + '<div id="app">' + "".join(views) + "</div>"
         + zoom_dialog()
         + '<script>document.documentElement.setAttribute("data-mode","spa");document.documentElement.setAttribute("lang","en");</script>'

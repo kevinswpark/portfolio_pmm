@@ -20,6 +20,8 @@
   --prose: #D3D7E0;
   /* two accents: blue is what you do (actions, done, finished work); amber is where you are and what to notice */
   --blue: #0052FF;
+  /* Kevin's mark: near white, cooling a touch toward the tail. Light theme swaps to ink. */
+  --mark-a: #FFFFFF; --mark-b: #D5E0FF;
   --blue-hover: #1F66FF;
   --blue-ink: #8FB0FF;
   --amber-ink: #2A1A00;
@@ -90,6 +92,7 @@
   --fg-3: #6C685E;
   --prose: #2B2A25;
   --blue-ink: #0040C9;
+  --mark-a: #1A1915; --mark-b: #2B3A66;
   --blue-ink-rgb: 0 64 201;
   --focus: #0040C9;
   --amber-text: #8F5200;
@@ -179,7 +182,8 @@ p, li, dd { text-wrap: pretty; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .nav__inner { background: var(--ink-1); } }
 @media (prefers-reduced-transparency: reduce) { .nav__inner { background: var(--ink-1); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 .nav__brand { display: inline-flex; align-items: center; gap: 12px; margin-right: auto; text-decoration: none; font-weight: 500; font-stretch: 106%; letter-spacing: 0; white-space: nowrap; }
-.logo { width: 30px; height: 30px; display: block; flex: none; }
+.logo { width: 26px; height: 26px; display: block; flex: none; }
+.mark-defs { position: absolute; }
 .logo svg { width: 100%; height: 100%; }
 .nav__links { display: flex; gap: 2px; }
 .nav__links a { display: inline-flex; align-items: center; height: 36px; padding: 0 12px; border-radius: var(--r-sm); text-decoration: none; font-size: .9375rem; color: var(--fg-2); transition: color 160ms var(--ease-out), background-color 160ms var(--ease-out); }
@@ -314,11 +318,12 @@ html.is-theming::view-transition-old(root), html.is-theming::view-transition-new
     linear-gradient(135deg, #0A4CF0 0%, #0038C2 60%, #002A93 100%);
   border: 1px solid rgb(255 255 255 / .16);
 }
-.logo { fill: #fff; width: auto; height: 17px; flex: none; }
+/* Scoped to the cards: .logo alone is the site's own mark in the nav and footer. */
+.card3d .logo { fill: #fff; width: auto; height: 17px; flex: none; }
 /* The logo sits where a card's chip would be. */
 .card3d__art .logo { height: 26px; }
-.card3d__art .logo--wb { height: 44px; }
-.logo--wb { height: 30px; filter: drop-shadow(0 1px 0 rgb(42 26 0 / .22)); }
+.card3d__art .logo--wb { height: 30px; }
+.card3d .logo--wb { filter: drop-shadow(0 1px 0 rgb(42 26 0 / .22)); }
 /* Drag the front card to the reader (mouse or pen), or click or tap it and it goes there itself. site.js sets --dx, --dy, --ds. */
 .card3d__face { user-select: none; -webkit-user-drag: none; }
 .card3d__face[data-pos="0"] { transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(var(--ds, 1)); cursor: grab; }
@@ -378,7 +383,8 @@ html.is-theming::view-transition-old(root), html.is-theming::view-transition-new
 .card3d__top { display: flex; justify-content: space-between; align-items: center; }
 .card3d__kicker { font-size: var(--t-label); font-weight: 500; opacity: .88; }
 .card3d__art { align-self: center; min-height: 0; height: 100%; display: flex; align-items: center; gap: 20px; }
-.card3d__art .lines { height: 100%; max-height: 104px; width: auto; max-width: 64%; opacity: .9; }
+.card3d__mark { height: 30px; width: auto; flex: none; }
+.card3d__x { width: 10px; height: 10px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; opacity: .7; }
 /* The EMV chip: brushed gold with contact lines, the one material object on the site. */
 .card3d__chip {
   flex: none; width: 44px; height: 32px; border-radius: 6px;
@@ -390,7 +396,8 @@ html.is-theming::view-transition-old(root), html.is-theming::view-transition-new
 }
 .card3d__line { font-size: clamp(1.25rem, 0.9rem + 1.2vw, 1.75rem); font-weight: 500; font-stretch: 106%; letter-spacing: -.01em; line-height: 1.08; max-width: 12ch; }
 .card3d__bottom { display: flex; align-items: center; margin-top: 8px; }
-.card3d__brand { display: flex; align-items: center; gap: 8px; font-weight: 500; font-stretch: 106%; letter-spacing: .01em; font-size: 1.0625rem; }
+.card3d__brand { display: flex; align-items: center; gap: 12px; font-weight: 500; font-stretch: 106%; letter-spacing: .01em; font-size: 1.0625rem; }
+.card3d__tap { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; opacity: .9; }
 .card3d__go { width: 1.5rem; height: 1.5rem; opacity: .9; margin-left: auto; }
 .lines__thin path { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
 .lines__main { fill: none; stroke: #fff; stroke-width: 3.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
@@ -679,7 +686,7 @@ mark.fig::before { content: ""; display: inline-block; width: 6px; height: 6px; 
 /* ---------- footer ---------- */
 .foot { padding-block: 1.5rem 3rem; }
 .foot__row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--fg-3); font-size: var(--t-small); }
-.foot__row .logo { width: 24px; height: 24px; }
+.foot__row .logo { width: 20px; height: 20px; }
 .foot__row a { margin-left: auto; color: var(--fg-2); text-underline-offset: .25em; text-decoration-color: var(--line-2); }
 .foot__row a:hover { color: var(--fg); }
 
@@ -1182,11 +1189,13 @@ legend.fp-label + .fp-help { margin-top: -8px; margin-bottom: 12px; }
   .tile--compact .tile__art { justify-self: stretch; max-width: none; }
 }
 @media (max-width: 480px) {
-  .card3d__art .lines { display: none; }
+  .card3d__brand { gap: 9px; }
+  .card3d__mark { height: 22px; }
+  .card3d__x { width: 8px; height: 8px; }
   .card3d__face { gap: 4px; }
   .card3d__bottom { margin-top: 2px; }
   .card3d__art .logo { height: 20px; }
-  .card3d__art .logo--wb { height: 32px; }
+  .card3d__art .logo--wb { height: 22px; }
 }
 @media (max-width: 640px) {
   .dg-pair { grid-template-columns: 1fr; }

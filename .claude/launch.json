@@ -39,11 +39,22 @@
       "runtimeExecutable": "python3",
       "runtimeArgs": [
         "-I",
-        "/private/tmp/claude-501/-Users-kevinpark--claude-spares-spare-HtLVlc/ddce1971-2e62-460b-9c85-c40538c96da9/scratchpad/tools/serve_dir.py",
-        "/private/tmp/claude-501/-Users-kevinpark--claude-spares-spare-HtLVlc/ddce1971-2e62-460b-9c85-c40538c96da9/scratchpad/site",
+        "/private/tmp/claude-501/-Users-kevinpark-Documents-GitHub-portfolio-pmm/ddce1971-2e62-460b-9c85-c40538c96da9/scratchpad/tools/serve_dir.py",
+        "/private/tmp/claude-501/-Users-kevinpark-Documents-GitHub-portfolio-pmm/ddce1971-2e62-460b-9c85-c40538c96da9/scratchpad/site",
         "8776"
       ],
       "port": 8776
+    },
+    {
+      "name": "logo-preview",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-I",
+        "/private/tmp/claude-501/-Users-kevinpark--claude-spares-spare-AxCNFP/8c49e62c-00fd-49cb-92f9-e72f7e58ef03/scratchpad/tools/serve_dir.py",
+        "/private/tmp/claude-501/-Users-kevinpark--claude-spares-spare-AxCNFP/8c49e62c-00fd-49cb-92f9-e72f7e58ef03/scratchpad/site",
+        "8778"
+      ],
+      "port": 8778
     }
   ]
 }
