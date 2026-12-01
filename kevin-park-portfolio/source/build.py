@@ -411,8 +411,9 @@ def about_section(ctx):
         "</div>"
         + "".join(
             f'<div class="about__row"><div class="about__side"><h3 class="about__sub">{h}</h3></div>'
-            f'<div class="about__main"><div class="about__prose"><p>{v}</p></div></div></div>'
-            for h, v in ((U["education"], "<br>".join(C.EXPERIENCE["education"])), (U["skills"], " · ".join(C.EXPERIENCE["skills"])))
+            f'<div class="about__main"><div class="about__prose">{v}</div></div></div>'
+            for h, v in ((U["education"], "<p>" + "<br>".join(C.EXPERIENCE["education"]) + "</p>"),
+                         (U["skills"], '<ul class="skills">' + "".join(f"<li>{x}</li>" for x in C.EXPERIENCE["skills"]) + "</ul>"))
         ) +
         "</section>"
     )

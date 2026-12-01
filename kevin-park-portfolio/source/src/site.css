@@ -122,6 +122,7 @@ html {
   scroll-padding-top: calc(var(--nav-h) + var(--nav-top) + 24px);
   scrollbar-color: var(--ink-3) var(--ink-0);
   background: var(--ink-0);
+  overflow-x: clip;
 }
 body {
   margin: 0;
@@ -644,6 +645,7 @@ mark.fig::before { content: ""; display: inline-block; width: 6px; height: 6px; 
 .about__lead-line { display: block; }
 .about__lead-line + .about__lead-line { color: var(--fg-2); }
 .about__prose { display: grid; gap: 1.15em; max-width: 50ch; font-size: 1.125rem; line-height: 1.72; color: var(--prose); }
+.skills { display: flex; flex-wrap: wrap; gap: .35em 1.5em; margin: 0; padding: 0; list-style: none; }
 .about__lead + .about__prose { margin-top: clamp(1.75rem, 3.5vw, 2.75rem); }
 .about__sub { font-size: clamp(1.25rem, 1rem + .8vw, 1.5rem); line-height: 1.25; letter-spacing: -.01em; font-weight: 400; }
 .about__portrait { margin-top: clamp(1.75rem, 3.5vw, 2.75rem); max-width: 340px; }
@@ -874,7 +876,8 @@ mark.fig::before { content: ""; display: inline-block; width: 6px; height: 6px; 
   width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border: 0; border-radius: var(--r-sm); background: none;
   font-size: .9375rem; color: var(--fg-3); text-align: left; cursor: pointer; transition: color 160ms var(--ease-out), background-color 160ms var(--ease-out);
 }
-.fp-rail__btn:disabled { cursor: default; opacity: .55; }
+.fp-rail__btn:disabled { cursor: not-allowed; color: var(--fg-3); }
+.fp-rail__btn:disabled .fp-rail__n { background: none; border-style: dashed; color: var(--fg-3); }
 @media (hover: hover) and (pointer: fine) { .fp-rail__btn:not(:disabled):hover { color: var(--fg); } }
 .fp-rail__btn[aria-current="step"] { color: var(--fg); background: var(--ink-2); }
 .fp-rail__n { position: relative; width: 26px; height: 26px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: .8125rem; font-weight: 500; background: var(--ink-2); border: 1px solid var(--line-2); color: var(--fg-2); transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out); }
