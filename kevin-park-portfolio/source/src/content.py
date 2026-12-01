@@ -77,6 +77,10 @@ HERO = {  # BRIEF
     "card_kicker": "Case study",
     "card_line": "The Money Layer for Games",
     "card_brand": "ZBD",
+    # UI 2026-12-01: the card reader beside the hero stack
+    "reader_idle": "Tap a card to read",
+    "reader_ok": "Approved",
+    "receipt_note": "Opening case study",
 }
 
 WORK = {
@@ -100,6 +104,18 @@ WORK = {
         "stat": ("20% → 50%", "sign-up-to-first-transfer conversion after the commercial aired"),  # KEVIN 2026-11-10, replaces the impact sentence; figures from the case study
     },
 }
+
+# Hero stack (2026-12-01): three cards, front first. "line" comes from WORK above. "was" is the
+# before-state, lifted from Kevin's own copy (ML problem line, resume ZBD bullet, WB stat).
+# DRAFT 2026-12-01 for Kevin to review: the two ZBD "was" phrases are trimmed and capitalized.
+HERO_CARDS = [
+    {"to": "ml", "tone": "blue", "brand": "ZBD", "logo": "zbd", "was": "Financial infrastructure for games",
+     "line": [WORK["ml"]["result"]], "kicker": HERO["card_kicker"]},
+    {"to": "lc", "tone": "ink", "brand": "ZBD", "logo": "zbd", "was": "Four-product suite",
+     "line": WORK["lc"]["result"], "kicker": HERO["card_kicker"]},
+    {"to": "wb", "tone": "amber", "brand": "WireBarley", "logo": "wb", "was": WORK["wb"]["stat"][0].split(" → ")[0],
+     "line": [WORK["wb"]["stat"][0].split(" → ")[1]], "kicker": WORK["wb"]["stat"][1]},
+]
 
 ABOUT = {  # KEVIN 2026-11-10, second pass ("the trim stripped a lot of what would define myself"): the 2026-10-11 About restored in his words, lightly tightened. "What you can expect" is back, verbatim.
     "h2": "About",

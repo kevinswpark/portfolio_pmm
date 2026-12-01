@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import content as C  # noqa: E402
 import diagrams  # noqa: E402
+from logos import logo  # noqa: E402
 sys.path.insert(0, str(ROOT))
 import build_shadow_storm as shadow_storm  # noqa: E402
 
@@ -509,6 +510,40 @@ def timeline(ctx):
     )
 
 
+def hero_reader():
+    # Decorative: every card is already a link. Dragging or clicking the front card "pays" here, then the case study opens.
+    H = C.HERO
+    return (
+        '<div class="reader" data-reader aria-hidden="true">'
+        '<div class="reader__slot"><div class="reader__receipt">'
+        f'<b data-receipt-brand></b><span data-receipt-line></span><i>{H["receipt_note"]}</i></div></div>'
+        '<div class="reader__body"><span class="reader__leds"><i></i><i></i><i></i><i></i></span>'
+        f'<span class="reader__screen"><span class="reader__idle">{H["reader_idle"]}</span><span class="reader__ok">{H["reader_ok"]}</span></span>'
+        '<svg class="reader__wave" viewBox="0 0 24 24" focusable="false"><path d="M6 9.5a3.5 3.5 0 0 1 0 5M10 7a7 7 0 0 1 0 10M14 4.5a10.5 10.5 0 0 1 0 15"/></svg>'
+        "</div></div>"
+    )
+
+
+def hero_cards(ctx):
+    # One link per case study. data-pos is the place in the stack (0 = front); site.js rotates it.
+    out = []
+    for i, c in enumerate(C.HERO_CARDS):
+        flow = " card3d__line--flow" if len(c["line"]) > 1 else ""
+        line = " ".join(f"<span>{escape(x)}{' →' if j < len(c['line']) - 1 else ''}</span>" for j, x in enumerate(c["line"]))
+        out.append(
+            f'<a class="card3d__face card3d__face--{c["tone"]}" data-pos="{i}" href="{ctx.url(c["to"])}" '
+            f'aria-label="{escape(U["read"])}: {escape(C.WORK[c["to"]]["title"])}" data-brand="{escape(c["brand"])}" draggable="false">'
+            f'<span class="card3d__top">{icon("arrow-up-right", "card3d__go")}</span>'
+            f'<span class="card3d__art"><span class="card3d__brand">{logo(c["logo"])}{"" if c["logo"] == "zbd" else c["brand"]}</span>{diagrams.lines_svg()}</span>'
+            f'<span class="card3d__say"><span class="card3d__was">{escape(c["was"])}</span>'
+            f'<span class="card3d__line{flow}">{line}</span></span>'
+            f'<span class="card3d__bottom"><span class="card3d__kicker">{escape(c["kicker"])}</span></span>'
+            '<span class="card3d__sheen" aria-hidden="true"></span>'
+            "</a>"
+        )
+    return "".join(out)
+
+
 def home_main(ctx):
     H = C.HERO
     h1 = ctx.id("hero-h")
@@ -522,14 +557,7 @@ def home_main(ctx):
         '<div class="actions">'
         f'<a class="btn btn--blue" href="{ctx.url("home", "work")}"><span class="btn__text">{H["cta_work"]}</span>{icon("arrow-down", "icon--down")}</a>'
         "</div></div></div>"
-        f'<a class="hero__card" href="{ctx.url("ml")}" aria-label="{escape(U["read"])}: {escape(C.WORK["ml"]["title"])}">'
-        '<span class="card3d" data-tilt><span class="card3d__face">'
-        f'<span class="card3d__top"><span class="card3d__brand">{H["card_brand"]}</span>{icon("arrow-up-right", "card3d__go")}</span>'
-        f'<span class="card3d__art"><span class="card3d__chip"></span>{diagrams.lines_svg()}</span>'
-        f'<span class="card3d__line">{H["card_line"]}</span>'
-        f'<span class="card3d__bottom"><span class="card3d__kicker">{H["card_kicker"]}</span></span>'
-        '<span class="card3d__sheen" aria-hidden="true"></span>'
-        "</span></span></a>"
+        f'<div class="hero__card">{hero_reader()}<div class="card3d" data-tilt data-deck>{hero_cards(ctx)}</div></div>'
         "</div></section>"
     )
     return f'<main id="{ctx.id("main")}" tabindex="-1">{hero}{timeline(ctx)}{about_section(ctx)}{closing(ctx)}</main>'
